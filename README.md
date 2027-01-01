@@ -4,6 +4,9 @@ I built Poptart's Popups because Google Docs, Sheets and Slides kept coming back
 
 It grew from there. Now you can also tidy up **Send To** and hide selected Windows and third-party commands in File Explorer. You can restore your choices from the same tabs.
 
+> **After a reboot**
+> On my PC, Google Docs, Sheets and Slides **will reappear** in the New menu after every reboot. With **Run once after sign-in** enabled, Poptart waits **60 seconds after sign-in** by default to give Google Drive time to start, then hides the entries you selected. You can change the delay on the **New menu** tab. Clicking **Apply changes** takes effect immediately.
+
 **[Download the Windows installer](https://github.com/MadMeower/PoptartsPopups/releases/latest/download/Poptarts-Popups-Setup.exe)** · [Release notes](https://github.com/MadMeower/PoptartsPopups/releases/latest) · [MIT license](LICENSE)
 
 ![Poptart's Popups showing Google Docs, Sheets and Slides hidden in the New menu](preview.png)
@@ -67,7 +70,7 @@ Poptart's Popups scans the Explorer cache and readable app package manifests for
 
 Check the items to hide. To hide only Docs, check Google Docs and leave Sheets and Slides clear. Apply changes updates the current user's Explorer New menu cache immediately. Reopen the menu to check it.
 
-**Apply changes works immediately.** The default 60-second delay applies only at sign-in to give Google Drive time to start. Google entries may appear during that first minute.
+**Apply changes works immediately.** The default 60-second delay applies only at sign-in to give Google Drive time to start.
 
 If Run once after sign-in is selected and any items are checked, a Task Scheduler logon task runs PopTart --clean once after the chosen delay. It runs as your user and exits. If another app rebuilds the list later, reapply or try a longer delay.
 
