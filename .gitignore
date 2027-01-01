@@ -1,0 +1,11 @@
+*.exe
+*.zip
+*.ico
+*.class
+*.pdb
+shield.png
+*-preview.png
+installed-test.png
+passed.txt
+failure.txt
+.vs/
