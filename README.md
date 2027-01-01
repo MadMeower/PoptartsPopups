@@ -1,12 +1,18 @@
 # Poptart's Popups
 
-Clean up the Windows right-click menu for your account. Hide Google Docs, Sheets and Slides individually, trim **Send To**, or hide selected Windows and app commands. Restore your choices from the same tabs.
+I built Poptart's Popups because Google Docs, Sheets and Slides kept coming back to the Windows **right-click → New** menu every time I rebooted. You can hide any combination of the three, and Poptart can reapply your choices after you sign in.
+
+It grew from there. Now you can also tidy up **Send To** and hide selected Windows and third-party commands in File Explorer. You can restore your choices from the same tabs.
 
 **[Download the Windows installer](https://github.com/MadMeower/PoptartsPopups/releases/latest/download/Poptarts-Popups-Setup.exe)** · [Release notes](https://github.com/MadMeower/PoptartsPopups/releases/latest) · [MIT license](LICENSE)
 
 ![Poptart's Popups showing Google Docs, Sheets and Slides hidden in the New menu](preview.png)
 
-Poptart's Popups is a free Windows utility for cleaning up right-click menus. The mascot is PopTart, a silver-grey Maine Coon with a job in security.
+## Meet Poptart
+
+Poptart is my cat, a silver-grey Maine Coon. He works security in my book *Echoes of Paradise*. Here, he guards the New menu. And yes, he really does look that annoyed.
+
+## Support the project
 
 Every feature is free. If you would like to support development, choose Donate in the app for a QR code or visit [paypal.me/DonutMeow](https://paypal.me/DonutMeow). Donations are optional.
 
