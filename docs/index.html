@@ -5,17 +5,22 @@
 <title>Remove Google Docs, Sheets and Slides from the Windows New menu | Poptart’s Popups</title>
 <meta name="description" content="Hide Google Drive entries in the Windows right-click New menu, even after rebooting. Poptart’s Popups is free and open source for Windows 10 and 11.">
 <link rel="icon" href="shield.png">
-<style>
-*{box-sizing:border-box}body{--ink:#211837;--purple:#6433cb;--paper:#fffaf0;margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 'Segoe UI',system-ui,sans-serif}
-a{color:inherit;text-underline-offset:4px}a:hover{color:var(--purple)}.wrap{width:min(1120px,90%);margin:auto}header,nav,footer,.brand,.download{display:flex;align-items:center;gap:24px}header,footer{justify-content:space-between;padding:22px 0}header{border-bottom:2px solid}nav,footer{font-size:15px;font-weight:650}.brand{gap:10px;font:900 21px 'Arial Black',system-ui;letter-spacing:-1px}.brand img{width:48px}nav a{text-decoration:none}
-.hero,.guide{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:5%;padding:76px 0 88px}
-h1,h2,.button,.tag{font-family:'Arial Black',system-ui;font-weight:950;line-height:1.04;margin:0;letter-spacing:-.055em}h1{font-size:clamp(48px,6.4vw,82px);margin:18px 0 22px}h1 span{color:var(--purple)}.tag{letter-spacing:.12em;font-size:13px;text-transform:uppercase;color:var(--purple)}p{max-width:49ch}.lead{font-size:19px;margin:0 0 25px}.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:17px 23px;color:white;background:var(--purple);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 5px var(--ink);text-decoration:none;font-size:18px;letter-spacing:-.03em}.button:hover{color:white;background:#4920a5;transform:translateY(-2px)}small{display:block;margin-top:16px;font-size:14px}figure{position:relative;margin:0;text-align:center;isolation:isolate}figure:before{content:'';position:absolute;inset:3% 5% 8%;border-radius:50%;background:radial-gradient(#c2a1ff 1.5px,transparent 1.7px) 0 0/10px 10px,#e7d9ff;border:3px solid;z-index:-1}figure img{width:86%;display:block;margin:auto;transform:rotate(3deg)}figcaption{display:inline-block;margin-top:-38px;position:relative;padding:14px 26px;transform:rotate(-4deg);background:#ffda55;border:3px solid;border-radius:16px;box-shadow:5px 5px;font:bold italic clamp(15px,1.6vw,20px)/1.32 'Comic Sans MS',cursive;color:var(--ink)}
-section{background:#ede5ff;border-block:2px solid}.guide{grid-template-columns:1fr 1.2fr;padding:64px 0;gap:8%}.shot{display:block;width:100%;margin:auto;box-shadow:9px 9px var(--ink);border:2px solid;border-radius:9px}h2{font-size:clamp(33px,4vw,49px);margin:13px 0 28px}h3{margin:22px 0 4px;font-size:20px}section p{margin:0}.bio{padding:56px 0;text-align:center}.bio p{margin:0 auto 20px;max-width:62ch}.bio h2{font-size:34px;margin-bottom:18px}footer{border-top:2px solid}
-@media(max-width:800px){.hero,.guide{grid-template-columns:1fr;gap:36px;padding:42px 0}.hero{text-align:center}.lead,figure{margin-inline:auto}figure{max-width:400px}.screens{order:2}.brand{font-size:17px;gap:6px}.brand img{width:35px}nav a:first-child{display:none}header,footer{gap:8px;padding:15px 0}footer{flex-wrap:wrap}.button{font-size:16px}h1{font-size:clamp(36px,9vw,61px)}}
-.screens{display:grid;gap:30px;min-width:0}.screens a{display:block;cursor:zoom-in}.screens small{text-align:center;margin:0}.guide{grid-template-columns:1.12fr 1fr;gap:6%}
-@media(max-width:800px){.guide{grid-template-columns:1fr;gap:34px}.screens{gap:24px}}
-</style>
-<header class="wrap"><div class="brand"><img src="shield.png" alt="">Poptart’s Popups</div><nav><a href="#guide">How it works</a><a href="https://github.com/MadMeower/PoptartsPopups">GitHub ↗</a></nav></header>
+<link rel="canonical" href="https://poptart.cat-fi.com/">
+<meta property="og:url" content="https://poptart.cat-fi.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Poptart’s Popups | Clean up Windows right-click menus">
+<meta property="og:description" content="Hide Google Drive shortcuts, customize File Explorer and watch startup changes with a free Windows utility named after a very serious Maine Coon.">
+<meta property="og:site_name" content="Poptart’s Popups">
+<meta property="og:image" content="https://poptart.cat-fi.com/overview.png">
+<meta property="og:image:alt" content="Poptart’s Popups dashboard with example activity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poptart’s Popups | Clean up Windows right-click menus">
+<meta name="twitter:description" content="Hide Google Drive shortcuts, customize File Explorer and watch startup changes with a free Windows utility named after a very serious Maine Coon.">
+<meta name="twitter:image" content="https://poptart.cat-fi.com/overview.png">
+<meta name="twitter:image:alt" content="Poptart’s Popups dashboard with example activity">
+<link rel="stylesheet" href="poptart.css">
+
+<header class="wrap"><div class="brand"><img src="shield.png" alt="">Poptart’s Popups</div><nav><a href="#guide">How it works</a><a href="#guides">Windows guides</a><a href="https://github.com/MadMeower/PoptartsPopups">GitHub ↗</a></nav></header>
 <main>
 <div class="wrap hero">
 <div><div class="tag">Free for Windows 10 &amp; 11</div>
@@ -37,6 +42,7 @@ section{background:#ede5ff;border-block:2px solid}.guide{grid-template-columns:1
 <h3>Give Poptart a minute</h3><p>On my PC, Google Docs, Sheets and Slides come back after every reboot. Enable <strong>Run once after sign-in</strong> and Poptart will hide your selections again. The default delay is <strong>60 seconds</strong> to let Google Drive start.</p>
 <h3>Put Poptart on patrol</h3><p>Want him to keep watch? With sign-in cleanup enabled, choose <strong>Standing guard</strong> in Poptart Patrol. He’ll watch for startup changes and hide unwanted New menu entries if they return. Check <strong>Overview</strong> for recent activity or open the local <strong>Activity log</strong> from his tray icon.</p></div>
 </div></section>
+<div id="guides" class="wrap guides"><div class="tag">From the security desk</div><h2>Windows Help &amp; Guides</h2><ul class="guide-list"><li><a data-n="01" href="remove-google-docs-menu/">Hide Google Docs, Sheets and Slides from the Windows New menu</a></li><li><a data-n="02" href="custom-explorer-folder/">Open File Explorer to a custom folder in Windows</a></li><li><a data-n="03" href="disable-folder-type-detection/">Stop Windows from guessing folder types in File Explorer</a></li><li><a data-n="04" href="clean-right-click-menu/">Clean up the Windows right-click menu</a></li><li><a data-n="05" href="hidden-startup-programs/">Find hidden startup programs in Windows</a></li></ul></div>
 <div class="wrap bio"><h2>Meet Poptart</h2><p>Poptart is my cat, a silver-gray Maine Coon. He works security in my book <em>Echoes of Paradise</em>. Now he guards your right-click menu, too.</p><a href="https://paypal.me/DonutMeow">Leave a tip for the security team ↗</a></div>
 </main>
 <footer class="wrap"><span>Poptart’s Popups</span><a href="mailto:poptart@cat-fi.com">poptart@cat-fi.com</a><a href="https://github.com/MadMeower/PoptartsPopups#readme">Help &amp; source code ↗</a></footer>
