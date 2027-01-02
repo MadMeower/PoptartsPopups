@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.IO;
 using System.Drawing;
@@ -40,16 +40,35 @@ partial class Pop
         }
         return list.ToArray();
     }
-    static bool ReapplySavedNewMenu()
+    // Apply and the background task must not race while changing the hide list.
+    static T WithMenuLock<T>(Func<T> work)
     {
-        using(var prefs=Registry.CurrentUser.OpenSubKey(State,true)){
-            var hide=Saved(prefs,"Hide");
-            if(hide.Length==0)return false;
-            Clean(prefs,hide,true);
-            return true;
+        using(var gate=new System.Threading.Mutex(false,@"Local\"+Product+"NewMenu"+Sid)){
+            try{if(!gate.WaitOne(5000))throw new Exception("New menu cleanup is busy. Try again.");}
+            catch(System.Threading.AbandonedMutexException){}
+            try{return work();}finally{gate.ReleaseMutex();}
         }
     }
-    static void Clean(RegistryKey prefs,string[] hide,bool login)
+    static bool ReapplySavedNewMenu(bool automaticOnly=false,string source="Explorer restart",Action<string> notify=null)
+    {
+        return WithMenuLock(delegate{
+        using(var prefs=Registry.CurrentUser.OpenSubKey(State,true)){
+            if(automaticOnly&&(prefs==null||(int)prefs.GetValue("Delay",0)<=0))return false;
+            var hide=Saved(prefs,"Hide");
+            if(hide.Length==0)return false;
+            try{Clean(prefs,hide,true,source,notify);}
+            catch(Exception ex){
+                RecordActivity("Errors","New menu repair failed during "+source+" ("+ex.GetType().Name+").");
+                throw;
+            }
+            return true;
+        }
+        });
+    }
+    static string MenuNames(IEnumerable<string> extensions){
+        return String.Join(", ",extensions.Select(id=>ids.Contains(id,CI)||CI.Equals(id,".zip")?NameFor(id):id));
+    }
+    static void Clean(RegistryKey prefs,string[] hide,bool login,string source="Apply",Action<string> notify=null)
     {
         using(var k=Registry.CurrentUser.OpenSubKey(Shell,true)){
             var now=Read(k);
@@ -57,6 +76,8 @@ partial class Pop
             var original=owned.Length==0?now:(prefs.GetValue("Original") as string[] ?? now);
             var added=now.Where(Editable).Intersect(hide,CI).ToArray();
             if(login && added.Length==0)return;
+            var returned=added.Intersect(owned,CI).ToArray();
+            if(returned.Length>0)RecordActivity("New menu","Reappeared — "+MenuNames(returned));
             var backup=Filter(original,new string[0],now,added.Except(original,CI).ToArray());
             var after=Filter(now,hide,backup,login?new string[0]:owned);
             if(after.Length==0 && now.Length>0)throw new Exception("Keep at least one New menu entry.");
@@ -67,6 +88,13 @@ partial class Pop
             if(!now.SequenceEqual(after)){
                 k.SetValue("Classes",after,RegistryValueKind.MultiString);
                 if(!Read(k).SequenceEqual(after))throw new Exception("Could not verify Explorer's list.");
+                if(added.Length>0){
+                    string msg=(login?"Automatically hid ":"Hid ")+MenuNames(added)+" ("+source+").";
+                    RecordActivity("New menu",msg);
+                    if(notify!=null&&(int)prefs.GetValue("PatrolAlerts",0)==1)notify(msg);
+                }
+                var restored=after.Except(now,CI).ToArray();
+                if(restored.Length>0)RecordActivity("New menu","Restored "+MenuNames(restored)+".");
             }
             if(!login)Persist(prefs,"Removed",pending.Intersect(hide,CI));
         }
@@ -127,7 +155,7 @@ partial class Pop
             rows.Clear();
             var registeredGoogle=ids.Where(id=>{using(var k=Registry.ClassesRoot.OpenSubKey(id+@"\ShellNew"))return k!=null;});
             var items=live.Union(apps,CI).Union(registeredGoogle,CI).Union(selected,CI).Union(owned,CI).OrderBy(s=>CI.Equals(s,"Folder")?0:live.Contains(s,CI)?1:apps.Contains(s)?2:3);
-            int w=newList.Width, h=w*29/426;
+            int w=newList.Width, h=Math.Max(32,newList.Font.Height*2);
             foreach(string id in items){
                 bool managed=apps.Contains(id), enabled=Editable(id)&&!managed;
                 bool present=live.Contains(id,CI);
@@ -137,7 +165,7 @@ partial class Pop
                     Font=newList.Font,AutoEllipsis=true,Bounds=new Rectangle(3,y,w*65/100,h)};
                 var tag=new Label{Text=info,UseMnemonic=false,TextAlign=ContentAlignment.MiddleRight,AutoEllipsis=true,
                     ForeColor=enabled?Purple:Muted,Font=newList.Font,Bounds=new Rectangle(w*66/100,y,w*34/100-23,h)};
-                rows.Add(id,row);newList.Controls.Add(row);newList.Controls.Add(tag);
+                row.CheckedChanged+=Edited;rows.Add(id,row);newList.Controls.Add(row);newList.Controls.Add(tag);
             }
         }finally{newList.ResumeLayout();}
     }
@@ -155,7 +183,7 @@ partial class Pop
                 status.ForeColor=conflict?Color.SaddleBrown:Muted;
                 status.Text=conflict?"Another task hides Google entries at sign-in.":saved?"Saved. Reopen the New menu to check your changes.":"App-managed items are read-only. Folder stays available.";
             }
-        }catch(Exception ex){status.Text=ex.Message;}
+        }catch(Exception ex){status.Text=ex.Message;}finally{RememberNew();}
     }
     void SaveNew(bool restore)
     {
@@ -163,7 +191,7 @@ partial class Pop
             var selected=rows.Where(pair=>!restore&&pair.Value.Checked&&Editable(pair.Key)).Select(pair=>pair.Key).ToArray();
             Save(selected,selected.Length!=0&&automatic.Checked?(int)delay.Value:0);
             RefreshNew(true);
-        }catch(Exception ex){Error(ex);}
+        }catch(Exception ex){if(batchSaving)throw;Error(ex);}
     }
     void BuildNew(bool preview)
     {
@@ -189,10 +217,12 @@ partial class Pop
         status=Caption("",28,448,426,31,9,Muted);
         restoreNew=ActionButton("Restore entries",28,179,false);
         applyNew=ActionButton("Apply changes",259,195,true);
-        applyNew.Click+=(o,e)=>SaveNew(false);restoreNew.Click+=(o,e)=>SaveNew(true);
-        refresh.Click+=(o,e)=>RefreshNew(false);
+        applyNew.Click+=(o,e)=>SaveNew(false);restoreNew.Click+=(o,e)=>RestoreSection(0,()=>SaveNew(true));
+        refresh.Click+=(o,e)=>{if(CanReset(0))ReloadPage(0);};
         if(!preview){
             try{dynamic donut=FindTask(Root(),"Donut Menu Cleanup");conflict=donut!=null&&donut.Enabled;}catch{}
+            try{ReapplySavedNewMenu(true,"app launch");}
+            catch(Exception ex){RefreshNew(false);status.ForeColor=Color.SaddleBrown;status.Text="Could not reapply. "+ex.Message;return;}
             RefreshNew(false);
         }
     }

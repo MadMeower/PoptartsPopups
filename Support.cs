@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
@@ -12,19 +12,6 @@ partial class Pop
 #else
     const string Display = Brand;
 #endif
-    void AddSupport(Panel header)
-    {
-        var donate = new Button {
-            Text="Donate", AccessibleName="Optional donation via PayPal",
-            Font=new Font("Segoe UI",10,FontStyle.Bold), ForeColor=Color.White,
-            BackColor=Color.FromArgb(59,56,98), FlatStyle=FlatStyle.Flat,
-            Cursor=Cursors.Hand, Bounds=new Rectangle(373,31,88,36)
-        };
-        donate.FlatAppearance.BorderColor=Color.FromArgb(155,142,234);
-        donate.FlatAppearance.MouseOverBackColor=Purple;
-        donate.Click+=(s,e)=>{using(var panel=SupportDialog())panel.ShowDialog(this);};
-        header.Controls.Add(donate);
-    }
     Form SupportDialog()
     {
         var form=new Form {

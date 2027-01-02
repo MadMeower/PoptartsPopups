@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using System.Drawing;
 using Microsoft.Win32;
@@ -46,6 +46,7 @@ partial class Pop
                     {
                         k.DeleteValue(StoreValue);
                         if(k.GetValue(StoreValue)!=null)throw new Exception("Windows kept the Open with policy.");
+                        RecordActivity("Settings","Restored Microsoft Store suggestions in Open with.");
                     }
                 }
                 p.DeleteValue(Owned,false);
@@ -60,6 +61,7 @@ partial class Pop
                 try { k.SetValue(StoreValue,1,RegistryValueKind.DWord); }
                 catch { p.DeleteValue(Owned,false); throw; }
                 if(!object.Equals(k.GetValue(StoreValue),1))throw new Exception("Windows did not keep this setting.");
+                RecordActivity("Settings","Hid Microsoft Store suggestions in Open with.");
             }
         }
     }
@@ -84,21 +86,19 @@ partial class Pop
         storeBox=Put(new CheckBox(),32,238,426,44,"   Hide the Microsoft Store suggestion",11,true);
         Caption("When Windows asks how to open an unfamiliar file, keep the list focused on installed apps.",54,284,389,62,10,Muted);
         Put(new Panel{BackColor=Color.Lavender},28,365,426,1,"",9);
-        Caption("Only your account",28,379,426,29,10,Ink,true);
-        Caption("You can still open Microsoft Store and install apps.",28,410,426,34,10,Muted);
+        var history=Put(new Button(),28,383,426,47,"Manage Open with history…",10,true);
+        history.Click+=(o,e)=>{try{HistoryDialog();}catch(Exception ex){Error(ex);}};
         storeMessage=Caption("",28,456,426,58,9.5f,Muted);
         storeRestore=ActionButton("Restore default",28,179,false);storeRestore.Top+=44;
         storeApply=ActionButton("Apply changes",259,195,true);storeApply.Top+=44;
-        
+
         storeBox.CheckedChanged+=(o,e)=>storeApply.Enabled=storeBox.Enabled && storeBox.Checked!=initialStore;
-        
+
         Action<bool> change=hide=>{
             try{SetStore(hide);LoadStore("Saved. Reopen the Open with dialog to check the change.");}
             catch(Exception ex){LoadStore(ex.Message);}
         };
         storeApply.Click+=(o,e)=>change(storeBox.Checked);
-        storeRestore.Click+=(o,e)=>change(false);
+        storeRestore.Click+=(o,e)=>RestoreSection(2,()=>change(false));
     }
 }
-
-

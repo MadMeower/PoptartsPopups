@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Drawing;
@@ -71,8 +71,8 @@ partial class Pop
             {
                 var row = new CheckBox { Text="   "+Path.GetFileNameWithoutExtension(n), UseMnemonic=false,
                     Checked=hidden.Contains(n), AutoEllipsis=true, Font=list.Font,
-                    Bounds=new Rectangle(4,boxes.Count*scale*37/426,scale-28,scale*37/426) };
-                boxes.Add(n,row); list.Controls.Add(row);
+                    Bounds=new Rectangle(4,boxes.Count*list.Font.Height*2,scale-28,list.Font.Height*2) };
+                row.CheckedChanged+=Edited;boxes.Add(n,row); list.Controls.Add(row);
             }
             notice.ForeColor = Muted;
             notice.Text = names.Length==0 ? "No supported Send To destinations found." : message;
@@ -92,25 +92,28 @@ partial class Pop
             var hide = boxes.Keys.Where(n=>!restoreAll && boxes[n].Checked && !hidden.Contains(n)).ToArray();
             var restore = hidden.Where(n=>restoreAll || !boxes[n].Checked).ToArray();
             MoveItems(hide,restore);
+            if(hide.Length+restore.Length>0)RecordActivity("Settings","Send To — "+hide.Length+" hidden, "+restore.Length+" restored.");
             LoadSend("Saved. Reopen Send To to see your changes.");
         }
-        catch(Exception ex){LoadSend("Check the destinations and try again.");Error(ex);}
+        catch(Exception ex){if(batchSaving)throw;LoadSend("Check the destinations and try again.");Error(ex);}
     }
-    void BuildTabs(Control head)
+    void BuildTabs()
     {
-        var first = Controls.Cast<Control>().Where(c=>c!=head).ToArray();
+        var first = Controls.Cast<Control>().ToArray();
         foreach(var c in first)c.Top+=44;
-        Caption("Hide from Send To",27,155,426,34,14,Ink,true);
+        Caption("Manage Send To",27,155,256,34,14,Ink,true);
+        var add=Put(new Button(),298,155,156,34,"Add folder…",10,true);
+        add.Click+=(o,e)=>ChooseDestination();
         Caption("Check destinations to hide. Uncheck to restore.",28,191,430,26,10,Muted);
         list=Put(new Panel {AutoScroll=true},28,228,426,224,"",10.5f);
         notice=Caption("",28,456,426,58,9.5f,Muted);
         resetSend=ActionButton("Restore all",28,179,false);resetSend.Top+=44;
         applySend=ActionButton("Apply changes",259,195,true);applySend.Top+=44;
-        resetSend.Click+=(o,e)=>ChangeSend(true);
+        resetSend.Click+=(o,e)=>RestoreSection(1,()=>ChangeSend(true));
         applySend.Click+=(o,e)=>ChangeSend(false);
-        var second=Controls.Cast<Control>().Where(c=>c!=head && !first.Contains(c)).ToArray();
+        var second=Controls.Cast<Control>().Where(c=>!first.Contains(c)).ToArray();
         BuildStore();
-        var third=Controls.Cast<Control>().Where(c=>c!=head && !first.Contains(c) && !second.Contains(c)).ToArray();
+        var third=Controls.Cast<Control>().Where(c=>!first.Contains(c) && !second.Contains(c)).ToArray();
         Caption("AI actions in File Explorer",27,155,430,34,14,Ink,true);
         Caption("Explorer may still show AI actions with “No actions available” after you turn off every app.",28,193,426,60,10,Muted);
         Caption("1    Open Settings > Apps > Actions.",28,264,430,34,10,Ink,true);
@@ -124,41 +127,14 @@ partial class Pop
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:appactions"){ UseShellExecute=true }); }
             catch(Exception ex){Error(ex);}
         };
-        var fourth=Controls.Cast<Control>().Except(first).Except(second).Except(third).Where(c=>c!=head).ToArray();
+        var fourth=Controls.Cast<Control>().Except(first).Except(second).Except(third).ToArray();
         BuildWindows();
-        var fifth=Controls.Cast<Control>().Except(first).Except(second).Except(third).Except(fourth).Where(c=>c!=head).ToArray();
+        var fifth=Controls.Cast<Control>().Except(first).Except(second).Except(third).Except(fourth).ToArray();
         BuildApps();
-        var sixth=Controls.Cast<Control>().Except(first).Except(second).Except(third).Except(fourth).Except(fifth).Where(c=>c!=head).ToArray();
-        var newTab=Put(new Button(),0,98,90,42,"New menu",9,true);
-        sendTab=Put(new Button(),90,98,72,42,"Send To",9,true);
-        storeTab=Put(new Button(),162,98,86,42,"Open with",9,true);
-        actionsTab=Put(new Button(),248,98,89,42,"AI actions",9,true);
-        windowsTab=Put(new Button(),337,98,84,42,"Windows",9,true);
-        appsTab=Put(new Button(),421,98,61,42,"Apps",9,true);
-        var tabs=new[]{newTab,sendTab,storeTab,actionsTab,windowsTab,appsTab};
-        var groups=new[]{first,second,third,fourth,fifth,sixth};
-        Action<Button> show=selected=>{
-            for(int i=0;i<tabs.Length;i++){
-                bool active=tabs[i]==selected;
-                foreach(var c in groups[i])c.Visible=active;
-                tabs[i].BackColor=active?Purple:Color.WhiteSmoke;
-                tabs[i].ForeColor=active?Color.White:Muted;
-            }
-            if(selected==sendTab)LoadSend("Hidden shortcuts move to a backup folder. No sign-in task is needed.");
-            if(selected==appsTab)LoadWindows("Unavailable commands are dimmed. Restore all resets this tab.",true);
-            if(selected==windowsTab)LoadWindows("Changes apply to your account. Restore all resets this tab.");
-            if(selected==storeTab)LoadStore("Applies to the Windows app picker. No sign-in task is needed.");
-        };
-        foreach(var btn in tabs){
-            btn.FlatStyle=FlatStyle.Flat;btn.FlatAppearance.BorderSize=0;btn.Cursor=Cursors.Hand;
-            btn.Click+=(o,e)=>{if(btn.BackColor!=Purple)show(btn);};
-        }
-        show(newTab);
+        var sixth=Controls.Cast<Control>().Except(first).Except(second).Except(third).Except(fourth).Except(fifth).ToArray();
+        var prior=Controls.Cast<Control>().ToArray();
+        BuildExplorer();
+        var seventh=Controls.Cast<Control>().Except(prior).ToArray();
+        BuildDashboard(new[]{first,second,third,fourth,fifth,sixth,seventh});
     }
 }
-
-
-
-
-
-

@@ -1,4 +1,4 @@
-$ErrorActionPreference="Stop"
+﻿$ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
 $img=[Drawing.Image]::FromFile("$PSScriptRoot\PopTart-mascot.png")
@@ -45,23 +45,21 @@ $writer.Close()
 $data.Dispose()
 }
 $img.Dispose()
+$portrait=[Drawing.Image]::FromFile("$PSScriptRoot\guard.png")
+$thumb=[Drawing.Bitmap]::new(480,320)
+$graphics=[Drawing.Graphics]::FromImage($thumb)
+$graphics.InterpolationMode='HighQualityBicubic'
+$graphics.DrawImage($portrait,0,0,480,320)
+$thumb.Save("$PSScriptRoot\guard-small.png",[Drawing.Imaging.ImageFormat]::Png)
+$graphics.Dispose()
+$thumb.Dispose()
+$portrait.Dispose()
 $compiler="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 foreach($build in 'TEST','RELEASE'){
  $name=if($build -eq 'TEST'){'Test'}else{'Poptarts-Popups-Setup'}
  $app=$name+"-payload.exe"
- & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png /win32icon:PopTart.ico /define:$build "/out:$app" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs
+ & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png /win32icon:PopTart.ico /define:$build "/out:$app" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs ExplorerOptions.cs FolderTools.cs StartFolder.cs Patrol.cs Cleanup.cs Startup.cs GuardTray.cs Activity.cs Dashboard.cs /resource:guard-small.png,guard
  if($LASTEXITCODE){throw 'Compilation failed'}
- & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png "/resource:$app,PopTart.payload" /win32icon:PopTart-Setup.ico /define:$build "/out:$name.exe" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs
+ & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png "/resource:$app,PopTart.payload" /win32icon:PopTart-Setup.ico /define:$build "/out:$name.exe" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs ExplorerOptions.cs FolderTools.cs StartFolder.cs Patrol.cs Cleanup.cs Startup.cs GuardTray.cs Activity.cs Dashboard.cs /resource:guard-small.png,guard
  if($LASTEXITCODE){throw 'Installer compilation failed'}
 }
-
-
-
-
-
-
-
-
-
-
-

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -54,7 +54,7 @@ partial class Pop
 
     Button restartButton;
     bool restarting;
-    const string Reminder="Click Apply changes on each tab you edit.\nRestart Explorer once when you’re done.";
+    const string Reminder="Apply pending changes first.\nRestart Explorer once when you’re done.";
     void BuildRestartBar()
     {
         var footer=Put(new Panel(),0,582,482,76,"",9);
@@ -75,7 +75,7 @@ partial class Pop
             simulatedRestarts++;
 #else
             if(MessageBox.Show(this,
-                "Restart Windows Explorer now?\n\nClick Apply changes on each edited tab first. Restarting won’t save pending choices.\n\nWait for file transfers to finish. Open folders may close, and the taskbar will briefly disappear.",
+                "Restart Windows Explorer now?\n\nRestarting won’t save pending choices.\n\nWait for file transfers to finish. Open folders may close, and the taskbar will briefly disappear.",
                 Brand,MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
 #endif
             restarting=true;
@@ -101,10 +101,11 @@ partial class Pop
                 }
 #if !TEST
                 Enabled=true;
+                restartSuggested=false;
                 MessageBox.Show(this,"Windows Explorer restarted. Reopen the menu to check your changes.",Brand,MessageBoxButtons.OK,MessageBoxIcon.Information);
 #endif
             }catch(Exception ex){Enabled=true;Error(ex);}
-            finally{tip.Text=Reminder;Enabled=true;restarting=false;}
+            finally{tip.Text=Reminder;Enabled=true;restarting=false;UpdatePending();if(activePage==9)UpdateOverview();}
         };
     }
 #if TEST
