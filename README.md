@@ -27,7 +27,7 @@ Every feature is free. If you would like to support development, choose Donate i
 
 ## Installation
 
-Run Poptarts-Popups-Setup.exe on Windows 10 or 11 with .NET Framework 4.8. This is an unsigned preview. It installs for your account in %LOCALAPPDATA%\Programs\PopTart. Open Poptart's Popups from Start to change your settings.
+Run Poptarts-Popups-Setup.exe on Windows 10 or 11 with .NET Framework 4.8. The official 0.16.1 release includes a digitally signed, timestamped installer and app. To update from 0.16.0, close the main window, run the new installer and accept the upgrade prompt. Your saved choices are kept. It installs for your account in %LOCALAPPDATA%\Programs\PopTart. Open Poptart's Popups from Start to change your settings.
 
 Close earlier versions before running setup and accept the upgrade prompt to keep your settings. The internal folder, executable, registry keys and task retain the PopTart name for compatibility.
 
@@ -166,6 +166,8 @@ On 64-bit Windows with .NET Framework 4.8, open PowerShell in the project folder
 ```powershell
 .\build.ps1
 ```
+
+Local builds skip signing by default. To sign a release, pass `-ReleaseSigner` with the absolute path to a PowerShell signing script that accepts `-File`. The build checks the timestamped app signature before embedding the app, then signs and checks the installer. Test binaries skip signing.
 
 The script uses the .NET Framework C# compiler and produces `Poptarts-Popups-Setup.exe` with the app embedded. Only this setup file is needed for installation. The donation QR image is included. The optional DonationQr.java utility uses ZXing and is not required to build the app.
 

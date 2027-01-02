@@ -10,7 +10,7 @@ using System.Security.Principal;
 using System.Runtime.InteropServices;
 [assembly: System.Reflection.AssemblyTitle("Poptart's Popups")]
 [assembly: System.Reflection.AssemblyProduct("Poptart's Popups")]
-[assembly: System.Reflection.AssemblyVersion("0.16.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.16.1.0")]
 partial class Pop : Form
 {
 #if TEST
@@ -102,7 +102,7 @@ partial class Pop : Form
             dynamic shortcut = w.CreateShortcut(Link); shortcut.TargetPath = Exe; shortcut.WorkingDirectory = Dir; shortcut.Save();
             using (var p = Registry.CurrentUser.CreateSubKey(Uninst))
             {
-                p.SetValue("DisplayName", Display); p.SetValue("DisplayVersion", "0.16.0"); p.SetValue("DisplayIcon", Exe);
+                p.SetValue("DisplayName", Display); p.SetValue("DisplayVersion", "0.16.1"); p.SetValue("DisplayIcon", Exe);
                 p.SetValue("UninstallString", "\"" + Exe + "\" --remove"); p.SetValue("NoModify", 1); p.SetValue("NoRepair", 1);
             }
         }
@@ -127,7 +127,7 @@ partial class Pop : Form
             finally { File.Delete(temp); if(patrol==2)FindTask(Root(),PatrolTask).Run(null); }
             if(migrate)File.Move(LegacyLink,Link);
             key.SetValue("DisplayName",Display);
-            key.SetValue("DisplayVersion","0.16.0");
+            key.SetValue("DisplayVersion","0.16.1");
             key.SetValue("DisplayIcon",Exe);
         }
     }
@@ -273,7 +273,7 @@ partial class Pop : Form
                 {
                     if (System.Reflection.AssemblyName.GetAssemblyName(Exe).Version < typeof(Pop).Assembly.GetName().Version)
                     {
-                        if (MessageBox.Show("Update to "+Brand+" 0.16.0? Close the app first. Your menu choices will be kept.",Brand,MessageBoxButtons.OKCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button1,PromptInFront)==DialogResult.Cancel) return 0;
+                        if (MessageBox.Show("Update to "+Brand+" 0.16.1? Close the app first. Your menu choices will be kept.",Brand,MessageBoxButtons.OKCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button1,PromptInFront)==DialogResult.Cancel) return 0;
                         Upgrade();
                     }
                     StartInteractive(Exe).Dispose(); return 0;

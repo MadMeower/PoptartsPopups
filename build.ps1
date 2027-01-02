@@ -1,5 +1,13 @@
-﻿$ErrorActionPreference="Stop"
+﻿param([string]$ReleaseSigner)
+$ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
+if($ReleaseSigner){$ReleaseSigner=(Resolve-Path -LiteralPath $ReleaseSigner -ErrorAction Stop).ProviderPath}
+function Sign-ReleaseArtifact([string]$Path) {
+ if(!$ReleaseSigner){return}
+ & $ReleaseSigner -File $Path
+ $signature=Get-AuthenticodeSignature -LiteralPath $Path
+ if($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate){throw "Missing valid timestamped signature on $Path"}
+}
 Add-Type -AssemblyName System.Drawing
 $img=[Drawing.Image]::FromFile("$PSScriptRoot\PopTart-mascot.png")
 $sizes=16,24,32,48,64,80,128,256
@@ -60,6 +68,9 @@ foreach($build in 'TEST','RELEASE'){
  $app=$name+"-payload.exe"
  & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png /win32icon:PopTart.ico /define:$build "/out:$app" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs ExplorerOptions.cs FolderTools.cs StartFolder.cs Patrol.cs Cleanup.cs Startup.cs GuardTray.cs Activity.cs Dashboard.cs /resource:guard-small.png,guard
  if($LASTEXITCODE){throw 'Compilation failed'}
+ # The installer embeds the exact bytes of the signed app.
+ if($build -eq 'RELEASE'){Sign-ReleaseArtifact $app}
  & $compiler /nologo /target:winexe /optimize+ /resource:shield.png,shield /resource:donation.png,donation.png "/resource:$app,PopTart.payload" /win32icon:PopTart-Setup.ico /define:$build "/out:$name.exe" PopTart.cs SendTo.cs Store.cs NewMenu.cs WindowsMenu.cs Support.cs RestartExplorer.cs ExplorerOptions.cs FolderTools.cs StartFolder.cs Patrol.cs Cleanup.cs Startup.cs GuardTray.cs Activity.cs Dashboard.cs /resource:guard-small.png,guard
  if($LASTEXITCODE){throw 'Installer compilation failed'}
+ if($build -eq 'RELEASE'){Sign-ReleaseArtifact "$name.exe"}
 }

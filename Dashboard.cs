@@ -115,7 +115,7 @@ partial class Pop {
         foreach(var b in new[]{discard,commit,restartButton})b.Anchor=AnchorStyles.Top|AnchorStyles.Right;
         BuildOverview();
         settingsPage=Place(body,new Card{BackColor=Color.White},0,76,750,535,Stretch);
-        TextAt(settingsPage,Brand+"  •  0.16.0",30,25,660,40,16,true);
+        TextAt(settingsPage,Brand+"  •  0.16.1",30,25,660,40,16,true);
         TextAt(settingsPage,"Sign-in cleanup",30,100,650,34,13,true);
         TextAt(settingsPage,"Set the delay on the New menu page. Apply changes takes effect immediately.",30,140,675,42,11,false,Muted);
         Clicker(settingsPage,"New menu",30,191,170,()=>Navigate(0));
