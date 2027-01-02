@@ -1,8 +1,8 @@
 ﻿# Poptart's Popups
 
-I built Poptart's Popups because Google Docs, Sheets and Slides kept coming back to the Windows **right-click → New** menu every time I rebooted. You can hide any combination of the three, and Poptart can reapply your choices after you sign in.
+I built Poptart's Popups to hide just three items. Google Docs, Sheets and Slides kept coming back to the Windows **right-click → New** menu every time I rebooted. You can hide one, two or all three. Poptart updates the menu list directly, avoiding the desktop icon flashing that some other fixes cause.
 
-It grew from there. Now you can also tidy up **Send To** and hide selected Windows and third-party commands in File Explorer. You can restore your choices from the same pages.
+Since then, Poptart has taken on the rest of the right-click menu, too. You can hide selected Windows and third-party commands, trim **Send To**, open File Explorer to a favorite folder, manage startup apps and use **Poptart Patrol** to watch for changes.
 
 > **After a reboot**
 > On my PC, Google Docs, Sheets and Slides **will reappear** in the New menu after every reboot. With **Run once after sign-in** enabled, Poptart waits **60 seconds after sign-in** by default to give Google Drive time to start, then hides the entries you selected. You can change the delay on the **New menu** page. Clicking **Apply changes** takes effect immediately.
